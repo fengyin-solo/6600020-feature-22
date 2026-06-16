@@ -30,9 +30,10 @@ export const useModbusStore = defineStore('modbus', () => {
     })
   })
 
-  const filteredCriticalAlarms = computed(() => filteredAlarms.value.filter(a => a.level === 'critical' && !a.acknowledged))
-  const filteredWarningAlarms = computed(() => filteredAlarms.value.filter(a => a.level === 'warning' && !a.acknowledged))
-  const filteredInfoAlarms = computed(() => filteredAlarms.value.filter(a => a.level === 'info' && !a.acknowledged))
+  const filteredUnacknowledgedAlarms = computed(() => filteredAlarms.value.filter(a => !a.acknowledged))
+  const filteredCriticalAlarms = computed(() => filteredUnacknowledgedAlarms.value.filter(a => a.level === 'critical'))
+  const filteredWarningAlarms = computed(() => filteredUnacknowledgedAlarms.value.filter(a => a.level === 'warning'))
+  const filteredInfoAlarms = computed(() => filteredUnacknowledgedAlarms.value.filter(a => a.level === 'info'))
 
   const criticalAlarms = computed(() => alarms.value.filter(a => a.level === 'critical' && !a.acknowledged))
   const onlineDevices = computed(() => devices.value.filter(d => d.online))
@@ -117,7 +118,8 @@ export const useModbusStore = defineStore('modbus', () => {
   return {
     devices, alarms, historyData, isPolling, pollInterval, selectedDevice,
     selectedArea, selectedLevel, areaList,
-    filteredAlarms, filteredCriticalAlarms, filteredWarningAlarms, filteredInfoAlarms,
+    filteredAlarms, filteredUnacknowledgedAlarms,
+    filteredCriticalAlarms, filteredWarningAlarms, filteredInfoAlarms,
     criticalAlarms, onlineDevices,
     initMockDevices, simulatePoll, acknowledgeAlarm, toggleDevice
   }

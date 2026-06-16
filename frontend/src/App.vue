@@ -27,9 +27,9 @@
         <div class="text-xs text-gray-500">{{ d.ip }}:{{ d.port }} [{{ d.slaveId }}]</div>
       </div>
 
-      <div v-if="store.criticalAlarms.length" class="bg-red-900/50 rounded p-2 mt-2">
-        <h4 class="text-red-400 text-xs font-bold">⚠ 严重告警 {{ store.criticalAlarms.length }}</h4>
-        <div v-for="a in store.criticalAlarms.slice(0, 3)" :key="a.id" class="text-xs text-red-300 mt-1 truncate">
+      <div v-if="store.filteredCriticalAlarms.length" class="bg-red-900/50 rounded p-2 mt-2">
+        <h4 class="text-red-400 text-xs font-bold">⚠ 严重告警 {{ store.filteredCriticalAlarms.length }}</h4>
+        <div v-for="a in store.filteredCriticalAlarms.slice(0, 3)" :key="a.id" class="text-xs text-red-300 mt-1 truncate">
           {{ a.message }}
         </div>
       </div>
@@ -71,7 +71,7 @@
             <span class="text-red-400">严重: {{ store.filteredCriticalAlarms.length }}</span>
             <span class="text-yellow-400">警告: {{ store.filteredWarningAlarms.length }}</span>
             <span class="text-blue-400">信息: {{ store.filteredInfoAlarms.length }}</span>
-            <span class="text-gray-400">总计: {{ store.filteredAlarms.length }}</span>
+            <span class="text-gray-400">总计: {{ store.filteredUnacknowledgedAlarms.length }}</span>
           </div>
         </div>
         <div class="flex gap-2 mb-2">
@@ -87,16 +87,16 @@
           </select>
         </div>
         <div class="max-h-36 overflow-y-auto">
-          <div v-for="a in store.filteredAlarms.slice(0, 10)" :key="a.id"
+          <div v-for="a in store.filteredUnacknowledgedAlarms.slice(0, 10)" :key="a.id"
             class="flex justify-between text-xs bg-gray-800 rounded p-2 mb-1"
             :class="{ 'border-l-4 border-red-500': a.level === 'critical', 'border-l-4 border-yellow-500': a.level === 'warning', 'border-l-4 border-blue-500': a.level === 'info' }">
             <span>{{ a.message }}</span>
             <div class="flex gap-2">
               <span class="text-gray-500">{{ new Date(a.timestamp).toLocaleTimeString() }}</span>
-              <button v-if="!a.acknowledged" @click="store.acknowledgeAlarm(a.id)" class="text-blue-400 hover:underline">确认</button>
+              <button @click="store.acknowledgeAlarm(a.id)" class="text-blue-400 hover:underline">确认</button>
             </div>
           </div>
-          <div v-if="store.filteredAlarms.length === 0" class="text-xs text-gray-500 text-center py-4">
+          <div v-if="store.filteredUnacknowledgedAlarms.length === 0" class="text-xs text-gray-500 text-center py-4">
             暂无告警记录
           </div>
         </div>
