@@ -43,14 +43,16 @@
     <div class="flex-1 flex flex-col gap-3 p-4 overflow-y-auto">
       <!-- Register Gauges -->
       <div class="grid grid-cols-4 gap-3">
-        <div v-for="d in store.devices" :key="d.id" v-for="r in d.registers" :k="r.address"
-          class="bg-gray-900 rounded-xl p-3">
-          <div class="text-xs text-gray-400">{{ d.name }}</div>
-          <div class="text-2xl font-bold" :class="d.online ? 'text-orange-400' : 'text-gray-600'">
-            {{ typeof r.value === 'number' ? r.value.toFixed(r.value > 100 ? 0 : 1) : r.value ? 'ON' : 'OFF' }}
+        <template v-for="d in store.devices" :key="d.id">
+          <div v-for="r in d.registers" :key="`${d.id}_${r.address}`"
+            class="bg-gray-900 rounded-xl p-3">
+            <div class="text-xs text-gray-400">{{ d.name }}</div>
+            <div class="text-2xl font-bold" :class="d.online ? 'text-orange-400' : 'text-gray-600'">
+              {{ typeof r.value === 'number' ? r.value.toFixed(r.value > 100 ? 0 : 1) : r.value ? 'ON' : 'OFF' }}
+            </div>
+            <div class="text-xs text-gray-500">{{ r.name }} {{ r.unit }}</div>
           </div>
-          <div class="text-xs text-gray-500">{{ r.name }} {{ r.unit }}</div>
-        </div>
+        </template>
       </div>
 
       <!-- Chart -->
@@ -62,15 +64,40 @@
       </div>
 
       <!-- Alarm List -->
-      <div class="bg-gray-900 rounded-xl p-3 max-h-48 overflow-y-auto">
-        <h3 class="text-sm text-gray-400 mb-2">告警记录</h3>
-        <div v-for="a in store.alarms.slice(0, 10)" :key="a.id"
-          class="flex justify-between text-xs bg-gray-800 rounded p-2 mb-1"
-          :class="{ 'border-l-4 border-red-500': a.level === 'critical', 'border-l-4 border-yellow-500': a.level === 'warning' }">
-          <span>{{ a.message }}</span>
-          <div class="flex gap-2">
-            <span class="text-gray-500">{{ new Date(a.timestamp).toLocaleTimeString() }}</span>
-            <button v-if="!a.acknowledged" @click="store.acknowledgeAlarm(a.id)" class="text-blue-400 hover:underline">确认</button>
+      <div class="bg-gray-900 rounded-xl p-3">
+        <div class="flex justify-between items-center mb-2">
+          <h3 class="text-sm text-gray-400">告警记录</h3>
+          <div class="flex gap-4 text-xs">
+            <span class="text-red-400">严重: {{ store.filteredCriticalAlarms.length }}</span>
+            <span class="text-yellow-400">警告: {{ store.filteredWarningAlarms.length }}</span>
+            <span class="text-blue-400">信息: {{ store.filteredInfoAlarms.length }}</span>
+            <span class="text-gray-400">总计: {{ store.filteredAlarms.length }}</span>
+          </div>
+        </div>
+        <div class="flex gap-2 mb-2">
+          <select v-model="store.selectedArea" class="bg-gray-800 text-xs rounded px-2 py-1 text-gray-300 border border-gray-700">
+            <option value="all">全部区域</option>
+            <option v-for="area in store.areaList" :key="area" :value="area">{{ area }}</option>
+          </select>
+          <select v-model="store.selectedLevel" class="bg-gray-800 text-xs rounded px-2 py-1 text-gray-300 border border-gray-700">
+            <option value="all">全部等级</option>
+            <option value="critical">严重</option>
+            <option value="warning">警告</option>
+            <option value="info">信息</option>
+          </select>
+        </div>
+        <div class="max-h-36 overflow-y-auto">
+          <div v-for="a in store.filteredAlarms.slice(0, 10)" :key="a.id"
+            class="flex justify-between text-xs bg-gray-800 rounded p-2 mb-1"
+            :class="{ 'border-l-4 border-red-500': a.level === 'critical', 'border-l-4 border-yellow-500': a.level === 'warning', 'border-l-4 border-blue-500': a.level === 'info' }">
+            <span>{{ a.message }}</span>
+            <div class="flex gap-2">
+              <span class="text-gray-500">{{ new Date(a.timestamp).toLocaleTimeString() }}</span>
+              <button v-if="!a.acknowledged" @click="store.acknowledgeAlarm(a.id)" class="text-blue-400 hover:underline">确认</button>
+            </div>
+          </div>
+          <div v-if="store.filteredAlarms.length === 0" class="text-xs text-gray-500 text-center py-4">
+            暂无告警记录
           </div>
         </div>
       </div>

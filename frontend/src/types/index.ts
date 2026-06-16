@@ -10,6 +10,7 @@ export interface ModbusRegister {
 export interface Device {
   id: string
   name: string
+  area: string
   ip: string
   port: number
   slaveId: number
